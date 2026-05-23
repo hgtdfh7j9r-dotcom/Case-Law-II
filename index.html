@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Law Flashcards</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f0f0f;
+      color: #f0f0f0;
+      font-family: 'Courier New', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      color: #c8a45a;
+    }
+
+    #stats {
+      font-size: 0.8rem;
+      color: #666;
+      margin-bottom: 2rem;
+      letter-spacing: 0.1em;
+    }
+
+    #category-badge {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #c8a45a;
+      margin-bottom: 1rem;
+      min-height: 1.2rem;
+    }
+
+    #card-container {
+      width: 100%;
+      max-width: 640px;
+      perspective: 1200px;
+      margin-bottom: 2rem;
+    }
+
+    #card {
+      width: 100%;
+      min-height: 280px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease;
+      cursor: pointer;
+    }
+
+    #card.flipped { transform: rotateY(180deg); }
+
+    .face {
+      position: absolute;
+      width: 100%;
+      min-height: 280px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border: 1px solid #333;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .front {
+      background: #1a1a1a;
+    }
+
+    .back {
+      background: #161a12;
+      border-color: #3a4a2a;
+      transform: rotateY(180deg);
+    }
+
+    .face .case-name {
+      font-size: 0.7rem;
+      color: #555;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .face .card-text {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      color: #e8e8e8;
+    }
+
+    .back .card-text {
+      color: #b8d4a0;
+      font-size: 1.05rem;
+    }
+
+    .flip-hint {
+      font-size: 0.65rem;
+      color: #444;
+      margin-top: 1.5rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    #controls {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    button {
+      background: #1a1a1a;
+      color: #c8a45a;
+      border: 1px solid #333;
+      padding: 0.6rem 1.4rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    button:hover { background: #252525; border-color: #c8a45a; }
+    button:active { background: #2a2a2a; }
+
+    #progress-bar-wrap {
+      width: 100%;
+      max-width: 640px;
+      height: 3px;
+      background: #222;
+      border-radius: 2px;
+      margin-bottom: 1.5rem;
+    }
+
+    #progress-bar {
+      height: 100%;
+      background: #c8a45a;
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    #filter-wrap {
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    #filter-wrap label {
+      font-size: 0.75rem;
+      color: #666;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    select {
+      background: #1a1a1a;
+      color: #c8a45a;
+      border: 1px solid #333;
+      padding: 0.4rem 0.8rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Law Flashcards</h1>
+  <div id="stats">Card <span id="current-num">1</span> of <span id="total-num">0</span></div>
+
+  <div id="filter-wrap">
+    <label>Filter:</label>
+    <select id="category-filter">
+      <option value="all">All Categories</option>
+    </select>
+  </div>
+
+  <div id="progress-bar-wrap">
+    <div id="progress-bar"></div>
+  </div>
+
+  <div id="category-badge"></div>
+
+  <div id="card-container">
+    <div id="card">
+      <div class="face front">
+        <div class="case-name" id="front-case"></div>
+        <div class="card-text" id="front-text"></div>
+        <div class="flip-hint">tap to reveal</div>
+      </div>
+      <div class="face back">
+        <div class="case-name" id="back-case"></div>
+        <div class="card-text" id="back-text"></div>
+        <div class="flip-hint">tap to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button id="btn-prev">← Prev</button>
+    <button id="btn-shuffle">Shuffle</button>
+    <button id="btn-next">Next →</button>
+  </div>
+
+<script>
+const caseBank = [
+  { case:"Terry v. Ohio", category:"Stop & Frisk", rules:["Reasonable suspicion is required for stops.","Specific and articulable facts are required.","Frisks require suspicion suspect is armed.","Terry frisks are limited weapon searches.","Officer safety is the core justification."] },
+  { case:"Miranda v. Arizona", category:"Custodial Interrogation", rules:["Miranda requires custody plus interrogation.","Custody depends on whether a reasonable person feels free to leave.","Interrogation includes words likely to elicit incriminating responses.","Miranda rights may be waived voluntarily.","Invoking counsel stops questioning."] },
+  { case:"Pennsylvania v. Mimms", category:"Traffic Stops", rules:["Drivers may be ordered out during lawful stops.","Officer safety outweighs minimal intrusion.","Additional suspicion is unnecessary."] },
+  { case:"Maryland v. Wilson", category:"Traffic Stops", rules:["Passengers may be ordered out during lawful stops.","Officer safety justifies the intrusion.","Passengers are seized during traffic stops."] },
+  { case:"Arizona v. Gant", category:"Vehicle Searches", rules:["Vehicles may be searched incident to arrest if suspect can access vehicle.","Vehicles may be searched for evidence related to arrest offense.","Gant narrowed Belton vehicle search authority."] },
+  { case:"Whren v. United States", category:"Traffic Stops", rules:["Pretext traffic stops are lawful.","Objective probable cause controls legality.","Officer motive usually does not matter."] },
+  { case:"Graham v. Connor", category:"Use of Force", rules:["Force is judged objectively.","Perspective is that of reasonable officers on scene.","Hindsight cannot be used.","Severity of crime matters.","Resistance level matters."] },
+  { case:"Tennessee v. Garner", category:"Deadly Force", rules:["Deadly force requires significant threat.","Fleeing alone is insufficient.","Threat to officers or public is key."] },
+  { case:"Illinois v. Gates", category:"Search Warrants", rules:["Probable cause uses totality of circumstances.","Informant reliability is considered.","Corroboration strengthens probable cause."] },
+  { case:"Mapp v. Ohio", category:"Exclusionary Rule", rules:["Illegally obtained evidence is generally inadmissible.","Exclusionary rule applies to states.","Fourth Amendment violations may suppress evidence."] },
+  { case:"Katz v. United States", category:"Privacy", rules:["Fourth Amendment protects people not places.","Reasonable expectation of privacy controls.","Wiretaps may require warrants."] },
+  { case:"Carroll v. United States", category:"Automobile Exception", rules:["Vehicles may be searched with probable cause.","Mobility creates exigency.","Warrants are not always required for cars."] },
+  { case:"Chimel v. California", category:"Search Incident", rules:["Searches include immediate control area.","Officer safety justifies the rule.","Evidence preservation justifies the rule."] },
+  { case:"Riley v. California", category:"Cell Phone Searches", rules:["Phones generally require warrants.","Digital privacy receives heightened protection.","Search incident doctrine has limits."] },
+  { case:"Rodriguez v. United States", category:"Traffic Stops", rules:["Stops cannot be prolonged without suspicion.","Dog sniffs cannot extend completed stops.","Independent reasonable suspicion allows extension."] },
+  { case:"Minnesota v. Dickerson", category:"Plain Feel", rules:["Plain feel allows seizure of obvious contraband.","Identity must be immediately apparent.","Manipulation exceeds Terry scope."] },
+  { case:"Florida v. Jardines", category:"Curtilage", rules:["Drug dogs at homes may require warrants.","Curtilage receives strong protection.","Porches are protected areas."] },
+  { case:"United States v. Leon", category:"Good Faith Exception", rules:["Reasonable reliance may save evidence.","Defective warrants do not always suppress evidence.","Good faith has limits."] },
+  { case:"Brigham City v. Stuart", category:"Emergency Aid", rules:["Police may enter homes during emergencies.","Preventing injury justifies entry.","Emergency aid is an exigency exception."] },
+  { case:"New Jersey v. T.L.O.", category:"School Searches", rules:["Schools need reasonable suspicion not probable cause.","Student privacy is reduced.","School safety interests matter."] },
+  { case:"Hiibel v. Sixth Judicial District", category:"Identification", rules:["States may require identification during Terry stops.","Stop-and-identify statutes may be constitutional.","Lawful detention is required."] },
+  { case:"California v. Greenwood", category:"Trash Pulls", rules:["Curbside trash has reduced privacy.","Trash searches usually require no warrant.","Exposure to public defeats privacy."] },
+  { case:"Kyllo v. United States", category:"Thermal Imaging", rules:["Thermal imaging of homes may require warrants.","Technology not in public use receives scrutiny.","Homes receive highest privacy protection."] },
+  { case:"Maryland v. Buie", category:"Protective Sweeps", rules:["Protective sweeps are limited safety checks.","Reasonable suspicion of danger is required.","Sweeps are not full searches."] },
+  { case:"Schneckloth v. Bustamonte", category:"Consent Searches", rules:["Consent searches do not require warrants.","Knowledge of refusal rights is not mandatory.","Consent must be voluntary."] },
+  { case:"Georgia v. Randolph", category:"Consent Searches", rules:["Present co-occupant refusal can override consent.","Shared authority matters.","Presence affects consent validity."] },
+  { case:"Carpenter v. United States", category:"Cell Site Data", rules:["Historical cell data usually requires warrants.","Digital tracking affects privacy.","Long-term monitoring raises constitutional concerns."] }
+];
+
+const allCards = [];
+caseBank.forEach(item => {
+  item.rules.forEach((rule, i) => {
+    allCards.push({ case: item.case, category: item.category, front: `${item.case} — Rule ${i+1}`, back: rule });
+  });
+  allCards.push({ case: item.case, category: item.category + " Scenario", front: `Scenario: Officer encounters a situation involving ${item.case}. What doctrine applies?`, back: `Apply ${item.case} principles relating to ${item.category.toLowerCase()}.` });
+});
+
+const categories = ["all", ...new Set(allCards.map(c => c.category))];
+const filterEl = document.getElementById('category-filter');
+categories.forEach(cat => {
+  const opt = document.createElement('option');
+  opt.value = cat;
+  opt.textContent = cat === 'all' ? 'All Categories' : cat;
+  filterEl.appendChild(opt);
+});
+
+let deck = [...allCards];
+let index = 0;
+
+function getFilteredDeck() {
+  const val = filterEl.value;
+  return val === 'all' ? [...allCards] : allCards.filter(c => c.category === val);
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function render() {
+  const card = deck[index];
+  const cardEl = document.getElementById('card');
+  cardEl.classList.remove('flipped');
+
+  document.getElementById('front-case').textContent = card.case;
+  document.getElementById('front-text').textContent = card.front;
+  document.getElementById('back-case').textContent = card.case;
+  document.getElementById('back-text').textContent = card.back;
+  document.getElementById('category-badge').textContent = card.category;
+  document.getElementById('current-num').textContent = index + 1;
+  document.getElementById('total-num').textContent = deck.length;
+  document.getElementById('progress-bar').style.width = `${((index + 1) / deck.length) * 100}%`;
+}
+
+document.getElementById('card').addEventListener('click', () => {
+  document.getElementById('card').classList.toggle('flipped');
+});
+
+document.getElementById('btn-next').addEventListener('click', () => {
+  index = (index + 1) % deck.length;
+  render();
+});
+
+document.getElementById('btn-prev').addEventListener('click', () => {
+  index = (index - 1 + deck.length) % deck.length;
+  render();
+});
+
+document.getElementById('btn-shuffle').addEventListener('click', () => {
+  deck = shuffle(getFilteredDeck());
+  index = 0;
+  render();
+});
+
+filterEl.addEventListener('change', () => {
+  deck = getFilteredDeck();
+  index = 0;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
